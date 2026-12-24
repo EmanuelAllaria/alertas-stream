@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'"
+    />
+    <title>Alertas stream</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="root">
+      <header id="toolbar">
+        <span class="drag">Alertas stream</span>
+        <button id="mute" type="button">Silenciar sonido</button>
+      </header>
+      <main id="alerts"></main>
+      <div id="resolved" hidden></div>
+    </div>
+    <script src="overlay.js"></script>
+  </body>
+</html>

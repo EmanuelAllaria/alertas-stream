@@ -1,0 +1,28 @@
+{
+  "obs": {
+    "host": "127.0.0.1",
+    "port": 4455,
+    "password": "",
+    "reconnectIntervalMs": 3000
+  },
+  "silence": {
+    "enabled": true,
+    "sources": [],
+    "thresholdDb": -50,
+    "durationSec": 15,
+    "onlyWhileStreaming": true,
+    "alertOnMute": true
+  },
+  "streamDown": {
+    "enabled": true,
+    "pollIntervalMs": 2000,
+    "stalledAfterSec": 10,
+    "skippedFramesWarnPercent": 5,
+    "alertOnObsDisconnect": true
+  },
+  "overlay": {
+    "sound": true,
+    "soundRepeatSec": 4,
+    "resolvedMessageSec": 3
+  }
+}
