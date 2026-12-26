@@ -92,8 +92,9 @@ function updateTimes() {
 }
 
 function updateMuteButton() {
-  const unmuted = alerts.some((a) => !mutedIds.has(a.id));
-  muteBtn.hidden = !settings.sound || alerts.length === 0;
+  const audible = alerts.filter((a) => !a.silent);
+  const unmuted = audible.some((a) => !mutedIds.has(a.id));
+  muteBtn.hidden = !settings.sound || audible.length === 0;
   muteBtn.disabled = !unmuted;
   muteBtn.textContent = unmuted ? 'Silenciar sonido' : 'Sonido silenciado';
 }
@@ -124,7 +125,8 @@ api.onUpdate((state) => {
   showResolved(state.resolved);
   resize();
 
-  if (fresh.length) beep({ urgent: fresh.some((a) => a.level === 'critical') });
+  const freshAudible = fresh.filter((a) => !a.silent);
+  if (freshAudible.length) beep({ urgent: freshAudible.some((a) => a.level === 'critical') });
 });
 
 muteBtn.addEventListener('click', () => {
@@ -139,7 +141,7 @@ setInterval(() => {
   const now = Date.now();
   if (now - lastRepeat < settings.soundRepeatSec * 1000) return;
   lastRepeat = now;
-  if (alerts.some((a) => a.level === 'critical' && !mutedIds.has(a.id))) {
+  if (alerts.some((a) => a.level === 'critical' && !a.silent && !mutedIds.has(a.id))) {
     beep({ urgent: true });
   }
 }, 250);

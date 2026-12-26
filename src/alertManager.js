@@ -16,13 +16,14 @@ class AlertManager extends EventEmitter {
     this.rules = [];
   }
 
-  raise(id, { level = 'critical', title, detail = '', dismissable = false }) {
+  raise(id, { level = 'critical', title, detail = '', dismissable = false, silent = false }) {
     const existing = this.active.get(id);
     if (
       existing &&
       existing.level === level &&
       existing.title === title &&
-      existing.detail === detail
+      existing.detail === detail &&
+      existing.silent === silent
     ) {
       return;
     }
@@ -32,6 +33,7 @@ class AlertManager extends EventEmitter {
       title,
       detail,
       dismissable,
+      silent,
       since: existing ? existing.since : Date.now(),
     };
     this.active.set(id, alert);

@@ -1,8 +1,10 @@
 const path = require('path');
 const fs = require('fs');
+const { EventEmitter } = require('events');
 const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, screen } = require('electron');
 const { ObsClient } = require('./obs');
 const { AlertManager } = require('./alertManager');
+const { createAnalyzer } = require('./audio/analyzerWindow');
 const { log } = require('./log');
 
 const OVERLAY_WIDTH = 620;
@@ -49,6 +51,7 @@ let obs;
 let alerts;
 let overlay;
 let tray;
+let analyzer;
 let hideTimer = null;
 
 function createOverlay() {
@@ -163,9 +166,15 @@ app.whenReady().then(() => {
   });
   ipcMain.on('overlay:dismiss', (_event, id) => alerts.dismiss(id));
 
-  alerts.loadRules({ obs, config });
+  const audioBus = new EventEmitter();
+  analyzer = createAnalyzer({ obs, getConfig: () => config, audioBus });
+  analyzer.ensureWindow();
+
+  alerts.loadRules({ obs, config, audioBus });
   updateTray();
   obs.start();
+  analyzer.start();
+  obs.on('connected', () => analyzer.start());
 
   fs.watchFile(CONFIG_PATH, { interval: 1500 }, () => {
     try {
@@ -173,6 +182,7 @@ app.whenReady().then(() => {
       config = next;
       overlay?.webContents.send('overlay:config', config.overlay || {});
       obs.updateConfig(config.obs);
+      analyzer.start();
       log('config.json recargado.');
     } catch (err) {
       log(`config.json inválido al guardar: ${err.message}`);
@@ -187,5 +197,6 @@ app.on('window-all-closed', (event) => event.preventDefault());
 app.on('before-quit', () => {
   fs.unwatchFile(CONFIG_PATH);
   alerts?.stopRules();
+  analyzer?.stop();
   obs?.stop();
 });

@@ -20,6 +20,37 @@
     "skippedFramesWarnPercent": 5,
     "alertOnObsDisconnect": true
   },
+  "audioLive": {
+    "enabled": true,
+    "deviceName": "",
+    "feedback": {
+      "enabled": true,
+      "minHz": 180,
+      "maxHz": 8000,
+      "prominenceDb": 18,
+      "holdMs": 450,
+      "growthDb": 0,
+      "maxWidthBins": 9,
+      "minDb": -42
+    },
+    "clip": {
+      "enabled": true,
+      "threshold": 0.98,
+      "ratio": 0.002,
+      "holdMs": 250
+    },
+    "low": {
+      "enabled": true,
+      "floorDb": -50,
+      "thresholdDb": -28,
+      "durationSec": 8
+    },
+    "hum": {
+      "enabled": true,
+      "prominenceDb": 12,
+      "durationSec": 3
+    }
+  },
   "overlay": {
     "sound": true,
     "soundRepeatSec": 4,
