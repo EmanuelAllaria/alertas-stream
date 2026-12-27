@@ -6,12 +6,49 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node scripts/test-youtube-schedule.js"
+    "test": "node scripts/test-youtube-schedule.js",
+    "pack": "electron-builder --win dir"
   },
   "dependencies": {
     "obs-websocket-js": "^5.0.6"
   },
   "devDependencies": {
-    "electron": "^33.2.1"
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ar.asambleacristiana.alertas-stream",
+    "productName": "Alertas stream",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json",
+      "config.json"
+    ],
+    "extraResources": [
+      {
+        "from": "config.json",
+        "to": "config.json"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "config.json",
+        "to": "config.json"
+      },
+      {
+        "from": "iniciar.bat",
+        "to": "iniciar.bat"
+      }
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "signAndEditExecutable": false
+    },
+    "asar": true
   }
 }

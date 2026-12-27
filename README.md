@@ -23,10 +23,10 @@ Alertas actuales:
 
 El audio en vivo se vigila siempre que la app esté abierta, también en el ensayo. Escucha la misma entrada que OBS usa como micrófono (`Mic/Aux`). No analiza el audio del escritorio.
 
-## Instalación (una sola vez)
+## Instalación en la PC de la iglesia (sin Node)
 
-1. Instalar [Node.js](https://nodejs.org) (LTS).
-2. En esta carpeta: `npm install`. Si npm avisa que no corrió el script de Electron, ejecutar `node node_modules/electron/install.js`.
+1. Copiá **toda** la carpeta `Alertas stream` (la de `dist\win-unpacked`, o el zip) a la PC. Tiene que quedar el archivo `Alertas stream.exe` junto a sus DLL; no copies solo el `.exe`.
+2. Doble clic en `Alertas stream.exe` o en `iniciar.bat`.
 3. En OBS: **Herramientas > Ajustes del servidor WebSocket**
    - Marcar **Habilitar servidor WebSocket** (puerto 4455).
    - Si dejás **Habilitar autenticación**, copiá la contraseña (botón "Mostrar información de conexión") en `config.json` > `obs.password`.
@@ -42,12 +42,20 @@ El audio en vivo se vigila siempre que la app esté abierta, también en el ensa
    7. Copiá el Client ID y el Client Secret en `config.json` > `youtube.clientId` y `youtube.clientSecret`.
    8. Abrí la app, menú de la bandeja > **Conectar YouTube**, e iniciá sesión con la cuenta del canal `asambleacristianadevoto`. Si Google avisa que la app no está verificada, tocá **Continuar**.
 
+Para armar esa carpeta en una PC que sí tiene Node: `npm install` y `npm run pack`. Queda en `dist\win-unpacked`.
+
+## Desarrollo (solo si hay Node)
+
+1. Instalar [Node.js](https://nodejs.org) (LTS).
+2. En esta carpeta: `npm install`. Si npm avisa que no corrió el script de Electron, ejecutar `node node_modules/electron/install.js`.
+
 ## Uso
 
-- `npm start` o doble clic en `iniciar.bat`.
+- En la PC de la iglesia: doble clic en `Alertas stream.exe` o `iniciar.bat`.
+- En desarrollo: `npm start`.
 - Aparece un círculo en la bandeja del sistema (al lado del reloj): verde = todo bien, amarillo = aviso, rojo = alerta o sin conexión con OBS. Clic para ver el menú (**Probar alerta**, **Conectar YouTube**, **Salir**).
 - La ventana de aviso se puede arrastrar desde la barra "Alertas stream". **Silenciar sonido** corta el beep de las alertas actuales (vuelve a sonar si aparece una nueva). **Descartar** cierra el aviso de stream caído si el corte fue a propósito.
-- Para que arranque con Windows: `Win + R` > `shell:startup` > crear ahí un acceso directo a `iniciar.bat`.
+- Para que arranque con Windows: `Win + R` > `shell:startup` > crear ahí un acceso directo a `Alertas stream.exe` o a `iniciar.bat`.
 
 ## Configuración (`config.json`)
 

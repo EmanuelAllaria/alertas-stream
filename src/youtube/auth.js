@@ -4,8 +4,9 @@ const http = require('http');
 const path = require('path');
 const { EventEmitter } = require('events');
 const { log } = require('../log');
+const { getTokenPath } = require('../paths');
 
-const TOKEN_PATH = path.join(__dirname, '..', '..', 'youtube-token.json');
+const TOKEN_PATH = getTokenPath();
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/youtube';

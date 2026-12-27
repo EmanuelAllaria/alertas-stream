@@ -6,6 +6,7 @@ const { ObsClient } = require('./obs');
 const { AlertManager } = require('./alertManager');
 const { createAnalyzer } = require('./audio/analyzerWindow');
 const { YouTubeAuth } = require('./youtube/auth');
+const { ensureConfigFile, getConfigPath } = require('./paths');
 const { log } = require('./log');
 
 const OVERLAY_WIDTH = 620;
@@ -17,9 +18,10 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
 
-const CONFIG_PATH = path.join(__dirname, '..', 'config.json');
+let CONFIG_PATH = getConfigPath();
 
 function loadConfig() {
+  CONFIG_PATH = ensureConfigFile();
   return JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 }
 
