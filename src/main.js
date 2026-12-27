@@ -5,6 +5,7 @@ const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, screen } = require
 const { ObsClient } = require('./obs');
 const { AlertManager } = require('./alertManager');
 const { createAnalyzer } = require('./audio/analyzerWindow');
+const { YouTubeAuth } = require('./youtube/auth');
 const { log } = require('./log');
 
 const OVERLAY_WIDTH = 620;
@@ -52,6 +53,7 @@ let alerts;
 let overlay;
 let tray;
 let analyzer;
+let youtubeAuth;
 let hideTimer = null;
 
 function createOverlay() {
@@ -116,14 +118,24 @@ function updateTray() {
   tray.setImage(ICONS[icon]);
 
   const status = obs.connected ? 'Conectado a OBS' : 'Desconectado de OBS';
+  const youtubeStatus = youtubeAuth?.isConnected()
+    ? 'YouTube conectado'
+    : youtubeAuth?.isConfigured()
+      ? 'YouTube sin conectar'
+      : 'YouTube sin configurar';
   const summary = list.length ? `${list.length} alerta(s) activa(s)` : 'Sin alertas';
   tray.setToolTip(`Alertas stream - ${status} - ${summary}`);
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: status, enabled: false },
+      { label: youtubeStatus, enabled: false },
       { label: summary, enabled: false },
       { type: 'separator' },
       { label: 'Probar alerta', click: testAlert },
+      {
+        label: youtubeAuth?.isConnected() ? 'Reconectar YouTube' : 'Conectar YouTube',
+        click: connectYouTube,
+      },
       {
         label: 'Mostrar avisos',
         enabled: list.length > 0,
@@ -133,6 +145,22 @@ function updateTray() {
       { label: 'Salir', click: () => app.quit() },
     ])
   );
+}
+
+async function connectYouTube() {
+  if (!youtubeAuth) return;
+  try {
+    await youtubeAuth.connect();
+    alerts.resolve('youtube-auth');
+    updateTray();
+  } catch (error) {
+    log(`YouTube: no se pudo conectar (${error.message})`);
+    alerts.raise('youtube-auth', {
+      level: 'warning',
+      title: 'Falta conectar YouTube',
+      detail: error.message,
+    });
+  }
 }
 
 function testAlert() {
@@ -149,6 +177,8 @@ app.whenReady().then(() => {
   config = loadConfig();
   alerts = new AlertManager();
   obs = new ObsClient(config.obs);
+  youtubeAuth = new YouTubeAuth({ getConfig: () => config });
+  youtubeAuth.on('changed', updateTray);
 
   createOverlay();
   tray = new Tray(ICONS.error);
@@ -170,7 +200,7 @@ app.whenReady().then(() => {
   analyzer = createAnalyzer({ obs, getConfig: () => config, audioBus });
   analyzer.ensureWindow();
 
-  alerts.loadRules({ obs, config, audioBus });
+  alerts.loadRules({ obs, config, audioBus, getConfig: () => config, youtubeAuth });
   updateTray();
   obs.start();
   analyzer.start();
@@ -183,6 +213,8 @@ app.whenReady().then(() => {
       overlay?.webContents.send('overlay:config', config.overlay || {});
       obs.updateConfig(config.obs);
       analyzer.start();
+      youtubeAuth?.reloadToken();
+      updateTray();
       log('config.json recargado.');
     } catch (err) {
       log(`config.json inválido al guardar: ${err.message}`);
@@ -198,5 +230,6 @@ app.on('before-quit', () => {
   fs.unwatchFile(CONFIG_PATH);
   alerts?.stopRules();
   analyzer?.stop();
+  youtubeAuth?.stop();
   obs?.stop();
 });

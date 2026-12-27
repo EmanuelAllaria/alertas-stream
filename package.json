@@ -5,7 +5,8 @@
   "main": "src/main.js",
   "private": true,
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "test": "node scripts/test-youtube-schedule.js"
   },
   "dependencies": {
     "obs-websocket-js": "^5.0.6"

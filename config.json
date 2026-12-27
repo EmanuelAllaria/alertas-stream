@@ -51,6 +51,23 @@
       "durationSec": 3
     }
   },
+  "youtube": {
+    "enabled": true,
+    "channelHandle": "asambleacristianadevoto",
+    "clientId": "",
+    "clientSecret": "",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "prepareMinutesBefore": 10,
+    "checkMinutesAfter": 5,
+    "pollIntervalMs": 15000,
+    "serviceWindowMinutes": 180,
+    "matchHoursTolerance": 3,
+    "services": [
+      { "weekday": 3, "time": "20:00" },
+      { "weekday": 6, "time": "20:00" },
+      { "weekday": 0, "time": "10:00" }
+    ]
+  },
   "overlay": {
     "sound": true,
     "soundRepeatSec": 4,
